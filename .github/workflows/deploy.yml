@@ -1,0 +1,36 @@
+name: CI/CD - ELK Docker Compose
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1️⃣ Checkout repo
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    # 2️⃣ Install Terraform
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v2
+
+    # 3️⃣ Optional: Apply Terraform if infra changed
+    - name: Terraform Apply
+      run: |
+        cd terraform
+        terraform init
+        terraform apply -auto-approve
+
+    # 4️⃣ Install Ansible
+    - name: Install Ansible
+      run: sudo apt-get update && sudo apt-get install -y ansible sshpass
+
+    # 5️⃣ Run Ansible to deploy/restart app
+    - name: Deploy/Restart Docker Compose Stack
+      run: |
+        cd ansible
+        ansible-playbook -i inventory playbook.yml

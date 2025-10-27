@@ -1,0 +1,29 @@
+- hosts: elk
+  become: yes
+
+  tasks:
+    # Install Docker
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    # Install Docker Compose
+    - name: Install Docker Compose
+      apt:
+        name: docker-compose
+        state: present
+        update_cache: yes
+
+    # Copy Docker Compose project
+    - name: Copy Docker Compose project
+      copy:
+        src: ../docker-compose.yml
+        dest: /home/ubuntu/docker-compose.yml
+
+    # Run Docker Compose stack
+    - name: Start Docker Compose stack
+      shell: docker-compose up -d
+      args:
+        chdir: /home/ubuntu

@@ -1,0 +1,19 @@
+filebeat.inputs:
+- type: log
+  enabled: true
+  paths:
+    - /logs/nginx1/access_real.log
+    - /logs/nginx1/error_real.log
+    - /logs/nginx2/access_real.log
+    - /logs/nginx2/error_real.log
+    - /logs/node-api/*.log
+
+output.kafka:
+  hosts: ["kafka:9092"]
+  topic: "app-logs"
+  partition.round_robin:
+    reachable_only: true
+  required_acks: 1
+
+setup.kibana:
+  host: "kibana:5601"
